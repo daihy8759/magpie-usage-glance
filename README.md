@@ -65,7 +65,7 @@ MAGPIE_GATEWAY_URL=http://127.0.0.1:3425 npm run serve
 
 ### 关键口径
 
-- **Token 总量**：`input + output + cache_read + cache_write + reasoning`；如果数据项直接带 `tokens`，优先使用它。
+- **Token 总量**：`input + output + cache_read + cache_write`（`reasoning` 已含在 `output` 中，不重复累加）；如果数据项直接带 `tokens`，优先使用它。
 - **缓存命中率**：`cache_read / (input + cache_read + cache_write)`。
 - **成功率**：`calls > 0 ? max(0, calls - errors) / calls : null`。
 - **平均首字**：`timed > 0 ? (ttft_ms / timed) / 1000 : null`，单位秒。

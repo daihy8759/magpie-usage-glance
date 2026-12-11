@@ -193,14 +193,7 @@
         ? configuredPort
         : DEFAULT_PORT;
 
-    let serviceUrl = hostBridge.service;
-    if (!serviceUrl) {
-      if (typeof hostBridge.read === 'function') {
-        state.fallbackMode = true;
-        return false;
-      }
-      serviceUrl = `http://127.0.0.1:${port}/`;
-    }
+    const serviceUrl = hostBridge.service || `http://127.0.0.1:${port}/`;
 
     let base;
     try {
@@ -218,6 +211,9 @@
           ? hostBridge.theme.dark
           : null;
     if (dark != null) target.searchParams.set('theme', dark ? 'dark' : 'light');
+    if (VALID_PERIODS.includes(options.defaultPeriod)) {
+      target.searchParams.set('period', options.defaultPeriod);
+    }
     if (globalThis.location?.hash) target.hash = globalThis.location.hash;
     globalThis.location.replace(target.href);
     return true;
@@ -870,12 +866,14 @@
     }));
 
     if (rest.length && !forced) {
-      const otherValues = buckets.map((bucket) =>
-        rest.reduce(
-          (sum, entry) => sum + bucketMetric(bucket.by?.[dimension]?.[entry.id], metric),
+      const otherValues = buckets.map((bucket, bucketIndex) => {
+        const topSum = series.reduce(
+          (sum, item) => sum + Math.max(0, num(item.values[bucketIndex])),
           0,
-        ),
-      );
+        );
+        const totalValue = bucketTotal(bucket, metric);
+        return Math.max(0, totalValue - topSum);
+      });
       series.push({
         id: '__other',
         name: '其他',
@@ -1005,6 +1003,9 @@
     const unpriced = num(summary.unpriced);
     const credits = num(summary.credits);
     const timed = num(summary.timed);
+    const decodeN =
+      num(summary.decode_n) ||
+      Object.values(summary.rates?.s || {}).reduce((sum, count) => sum + num(count), 0);
     const input = num(summary.input);
     const output = num(summary.output);
     const cacheRead = num(summary.cache_read);
@@ -1012,10 +1013,9 @@
     const reasoning = num(summary.reasoning);
     const totalTokens = F.tokenTotal(summary);
     const segments = [
-      { label: 'Input', value: input, color: 'var(--ug-c1)' },
-      { label: 'Output', value: output, color: 'var(--ug-c2)' },
-      { label: 'Cache', value: cacheRead + cacheWrite, color: 'var(--ug-c3)' },
-      { label: 'Reasoning', value: reasoning, color: 'var(--ug-c4)' },
+      { label: '输入', value: input, color: 'var(--ug-c1)' },
+      { label: '输出', value: output, color: 'var(--ug-c2)' },
+      { label: '缓存', value: cacheRead + cacheWrite, color: 'var(--ug-c3)' },
     ];
     const segmentTotal = segments.reduce((sum, item) => sum + Math.max(0, item.value), 0) || 1;
     const hit = F.cacheHitRate(summary);
@@ -1039,6 +1039,7 @@
                 `<span><b>${item.label}</b> ${esc(F.compactNumber(item.value))}</span>`,
             )
             .join('')}
+          ${reasoning > 0 ? `<span>含思考 ${esc(F.compactNumber(reasoning))}</span>` : ''}
         </div>
         <div class="mini-stack" aria-hidden="true">
           ${segments
@@ -1057,7 +1058,7 @@
           F.percent(F.successRate(summary)),
         )} 成功</span></div>
         <div class="kpi-value" title="精确值：${esc(F.exactNumber(calls))} 次">${esc(
-          F.exactNumber(calls),
+          F.compactNumber(calls),
         )}</div>
         <div class="kpi-sub">
           <button class="link-button" type="button" data-action="failed">${esc(
@@ -1066,7 +1067,7 @@
           <button class="link-button" type="button" data-action="retried">${esc(
             F.exactNumber(retried),
           )} 次重试后成功</button>
-          <span>${esc(F.exactNumber(canceled))} 已取消</span>
+          <span>${esc(F.exactNumber(canceled))} 次已取消</span>
         </div>
         <div class="kpi-foot">↑ ${esc(F.formatBytes(summary.up_bytes))} · ↓ ${esc(
           F.formatBytes(summary.down_bytes),
@@ -1075,12 +1076,12 @@
 
       <article class="kpi-card" style="--kpi-accent:var(--ug-accent)">
         <div class="kpi-head"><span class="kpi-label">费用</span><span class="kpi-note">USD</span></div>
-        <div class="kpi-value kpi-emerald" title="未定价 ${esc(
+        <div class="kpi-value kpi-emerald" title="未计价 ${esc(
           F.exactNumber(unpriced),
         )} 次">${esc(F.currency(summary.cost, unpriced))}</div>
         <div class="kpi-sub">
-          <span>${esc(F.exactNumber(unpriced))} 次未定价</span>
-          ${credits > 0 ? `<span>${esc(F.formatCredits(credits))} credits</span>` : ''}
+          <span>${esc(F.exactNumber(unpriced))} 次调用未计价</span>
+          ${credits > 0 ? `<span>${esc(F.formatCredits(credits))} 积分</span>` : ''}
         </div>
         <div class="kpi-foot">${esc(
           perMillion == null ? '—' : `${F.currency(perMillion, 0)} / 1M tok`,
@@ -1089,7 +1090,7 @@
 
       <article class="kpi-card" style="--kpi-accent:var(--ug-c6)">
         <div class="kpi-head"><span class="kpi-label">缓存命中率</span><span class="kpi-note">读取 / 提示</span></div>
-        <div class="kpi-value">${esc(F.percent(hit))}</div>
+        <div class="kpi-value">${esc(F.percent(hit, 2))}</div>
         <div class="progress" aria-hidden="true"><i style="width:${((hit || 0) * 100).toFixed(
           2,
         )}%"></i></div>
@@ -1102,8 +1103,8 @@
         <div class="kpi-head"><span class="kpi-label">输出速度</span><span class="kpi-note">P50</span></div>
         <div class="kpi-value">${esc(F.speedValue(p50))}<small>token/秒</small></div>
         <div class="kpi-sub">
+          <span>${esc(F.exactNumber(decodeN))} 次计时</span>
           <span class="badge">P90 ${esc(F.speedValue(p90))}</span>
-          <span>${esc(F.exactNumber(timed))} 次计时</span>
         </div>
         <div class="kpi-foot">首字平均 ${esc(F.ttft(avgTtft))} · ${esc(
           F.exactNumber(timed),

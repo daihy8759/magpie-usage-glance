@@ -75,7 +75,7 @@
     for (const [scale, suffix] of units) {
       if (abs >= scale) {
         const scaled = abs / scale;
-        const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+        const digits = scaled >= 1000 ? 0 : scaled >= 10 ? 1 : 2;
         return `${sign}${trimDecimal(scaled.toFixed(digits))}${suffix}`;
       }
     }
@@ -112,8 +112,8 @@
     let amount = Math.abs(parsed);
     const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
     let index = 0;
-    while (amount >= 1024 && index < units.length - 1) {
-      amount /= 1024;
+    while (amount >= 1000 && index < units.length - 1) {
+      amount /= 1000;
       index += 1;
     }
     const digits = index === 0 ? 0 : amount >= 100 ? 0 : amount >= 10 ? 1 : 2;
@@ -231,8 +231,7 @@
     const output = number(stat.output ?? stat.out) || 0;
     const cacheRead = number(stat.cache_read) || 0;
     const cacheWrite = number(stat.cache_write) || 0;
-    const reasoning = number(stat.reasoning) || 0;
-    return input + output + cacheRead + cacheWrite + reasoning;
+    return input + output + cacheRead + cacheWrite;
   }
 
   function promptTotal(stat) {

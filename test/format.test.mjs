@@ -25,6 +25,7 @@ test('exact and compact numbers keep Chinese telemetry conventions', () => {
   assert.equal(F.compactNumber(12345), '1.23万');
   assert.equal(F.compactNumber(100000), '10万');
   assert.equal(F.compactNumber(123456789), '1.23亿');
+  assert.equal(F.compactNumber(12150219021), '121.5亿');
   assert.equal(F.compactNumber(1.2e12), '1.2万亿');
   assert.equal(F.compactNumber(null), '—');
 });
@@ -42,8 +43,9 @@ test('currency, credits and percentages are display-safe', () => {
 
 test('bytes, durations and TTFT use compact readable units', () => {
   assert.equal(F.formatBytes(0), '0 B');
-  assert.equal(F.formatBytes(1536), '1.5 KB');
-  assert.equal(F.formatBytes(1024 ** 3), '1 GB');
+  assert.equal(F.formatBytes(1500), '1.5 KB');
+  assert.equal(F.formatBytes(1000 ** 3), '1 GB');
+  assert.equal(F.formatBytes(47287077244), '47.3 GB');
   assert.equal(F.formatBytes(null), '—');
   assert.equal(F.duration(842), '842 ms');
   assert.equal(F.duration(3421), '3.42 秒');
@@ -82,7 +84,7 @@ test('token, cache, success and cost helpers handle both items and rows', () => 
   assert.equal(F.tokenTotal({ tokens: 123 }), 123);
   assert.equal(
     F.tokenTotal({ in: 10, out: 20, cache_read: 30, cache_write: 40, reasoning: 50 }),
-    150,
+    100,
   );
   assert.equal(F.promptTotal({ input: 100, cache_read: 300, cache_write: 0 }), 400);
   assert.equal(F.cacheHitRate({ input: 100, cache_read: 300, cache_write: 0 }), 0.75);
