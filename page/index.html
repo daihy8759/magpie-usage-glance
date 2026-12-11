@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>用量速览 · Usage Glance</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <script src="_magpie/bridge.js"></script>
+    <script defer src="format.js"></script>
+    <script defer src="charts.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="#overview" data-view-link="overview" aria-label="回到总览">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="brand-text"><strong>用量速览</strong><small>USAGE GLANCE</small></span>
+        </a>
+
+        <nav class="tabs" aria-label="页面视图" role="tablist">
+          <button class="tab is-active" type="button" role="tab" aria-selected="true" data-view="overview">总览</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-view="rankings">排行与测速</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-view="requests">请求明细</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="period-group" role="group" aria-label="时间范围">
+            <button type="button" data-period="today">今日</button>
+            <button type="button" data-period="7d">7天</button>
+            <button type="button" data-period="30d" class="is-active">30天</button>
+            <button type="button" data-period="all">全部</button>
+          </div>
+          <button id="refresh-button" class="action-button" type="button" aria-label="刷新数据" title="刷新数据">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16.5 8.2A6.8 6.8 0 1 0 16.2 13"></path><path d="M16.5 3.8v4.4h-4.4"></path></svg>
+            <span>刷新</span>
+          </button>
+          <a id="export-button" class="action-button" href="#" download aria-label="导出 CSV" title="导出当前筛选的 CSV">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v9"></path><path d="m6.5 8.5 3.5 3.5 3.5-3.5"></path><path d="M4 14.5v2h12v-2"></path></svg>
+            <span>CSV</span>
+          </a>
+          <button id="theme-toggle" class="icon-button" type="button" aria-label="切换主题" title="切换主题">
+            <svg class="icon-sun" aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.2"></circle><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4m8.8 8.8 1.4 1.4m0-11.6-1.4 1.4m-8.8 8.8-1.4 1.4"></path></svg>
+            <svg class="icon-moon" aria-hidden="true" viewBox="0 0 20 20"><path d="M16.8 12.2A7.2 7.2 0 0 1 7.8 3.1a7.3 7.3 0 1 0 9 9.1Z"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="connection-banner" class="banner" role="status" aria-live="polite" hidden>
+        <span class="banner-dot" aria-hidden="true"></span>
+        <span id="banner-text">正在连接 Magpie 网关…</span>
+        <button id="banner-retry" class="banner-button" type="button">重试</button>
+      </div>
+
+      <div class="filterbar">
+        <div class="filter-row">
+          <label class="select-field">
+            <span>电脑</span>
+            <select id="filter-computer"><option value="">全部电脑</option></select>
+          </label>
+          <label class="select-field">
+            <span>Agent</span>
+            <select id="filter-agent"><option value="">全部 Agent</option></select>
+          </label>
+          <label class="select-field">
+            <span>用途</span>
+            <select id="filter-purpose"><option value="">全部用途</option></select>
+          </label>
+          <label class="select-field">
+            <span>供应商</span>
+            <select id="filter-provider"><option value="">全部供应商</option></select>
+          </label>
+          <label class="select-field">
+            <span>模型</span>
+            <select id="filter-model"><option value="">全部模型</option></select>
+          </label>
+          <label class="select-field">
+            <span>账号</span>
+            <select id="filter-account"><option value="">全部账号</option></select>
+          </label>
+          <div class="status-pills" role="group" aria-label="请求状态">
+            <button type="button" class="is-active" data-status="">全部</button>
+            <button type="button" data-status="failed">失败</button>
+            <button type="button" data-status="retried">重试后成功</button>
+          </div>
+          <label class="search-box">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.8"></circle><path d="m13.2 13.2 4 4"></path></svg>
+            <input id="filter-search" type="search" placeholder="搜索模型、供应商、会话" autocomplete="off" spellcheck="false">
+            <kbd>/</kbd>
+          </label>
+        </div>
+        <div class="chips-row" id="filter-chips">
+          <span class="filter-hint">筛选会同时作用于总览、排行与请求明细</span>
+          <button id="reset-filters" class="reset-button" type="button" hidden>重置筛选</button>
+        </div>
+      </div>
+
+      <main>
+        <section id="view-overview" class="view is-active" role="tabpanel" aria-label="总览">
+          <header class="page-head">
+            <p class="eyebrow"><span class="eyebrow-line"></span>MAGPIE · USAGE TELEMETRY</p>
+            <div class="page-head-row">
+              <div>
+                <h1>用量速览</h1>
+                <p class="page-lede">把每一次请求拆成可读的仪表：Token、费用、缓存、速度与流量，都来自本机 Magpie 网关。</p>
+              </div>
+              <div class="page-status">
+                <span id="gateway-state" class="live-state"><i aria-hidden="true"></i><span>连接中</span></span>
+                <span id="updated-at" class="updated-at">尚未更新</span>
+              </div>
+            </div>
+          </header>
+
+          <div id="kpi-strip" class="kpi-strip" aria-live="polite"></div>
+
+          <section class="panel chart-panel" aria-labelledby="trend-title">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">PRIMARY SIGNAL</p>
+                <h2 id="trend-title">用量走势</h2>
+              </div>
+              <div class="chart-controls">
+                <div class="pill-group" id="metric-pills" role="group" aria-label="图表指标">
+                  <button type="button" class="is-active" data-metric="tokens">Token</button>
+                  <button type="button" data-metric="cost">费用</button>
+                  <button type="button" data-metric="calls">请求</button>
+                  <button type="button" data-metric="speed">速度</button>
+                  <button type="button" data-metric="ttft">首字耗时</button>
+                  <button type="button" data-metric="traffic">流量</button>
+                </div>
+                <div class="segmented compact" id="mode-toggle" role="group" aria-label="图表形态">
+                  <button type="button" data-mode="line" class="is-active">趋势</button>
+                  <button type="button" data-mode="bar">堆叠</button>
+                </div>
+                <label class="select-field inline">
+                  <span>拆分</span>
+                  <select id="dimension-select">
+                    <option value="model">模型</option>
+                    <option value="modelAt">模型 · 供应商</option>
+                    <option value="provider">供应商</option>
+                    <option value="agent">Agent</option>
+                  </select>
+                </label>
+              </div>
+            </header>
+            <div class="split-layout">
+              <div class="chart-stage" id="overview-chart"></div>
+              <aside class="breakdown" id="overview-breakdown" aria-label="图表拆分列表"></aside>
+            </div>
+          </section>
+
+          <div class="insight-grid" id="insight-grid"></div>
+        </section>
+
+        <section id="view-rankings" class="view" role="tabpanel" aria-label="排行与测速" hidden>
+          <header class="page-head">
+            <p class="eyebrow"><span class="eyebrow-line"></span>RANKED BREAKDOWNS</p>
+            <div class="page-head-row">
+              <div>
+                <h1>排行与测速</h1>
+                <p class="page-lede">同一套筛选口径下的横向比较。点击任意行即可把该维度带回总览与请求明细。</p>
+              </div>
+              <div class="dimension-switch" id="ranking-dims" role="group" aria-label="排行维度">
+                <button type="button" class="is-active" data-dimension="model">模型</button>
+                <button type="button" data-dimension="modelAt">模型 · 供应商</button>
+                <button type="button" data-dimension="provider">供应商</button>
+                <button type="button" data-dimension="agent">Agent</button>
+                <button type="button" data-dimension="speeds">测速榜</button>
+              </div>
+            </div>
+          </header>
+          <div class="table-toolbar">
+            <label class="search-box compact-search">
+              <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.8"></circle><path d="m13.2 13.2 4 4"></path></svg>
+              <input id="ranking-search" type="search" placeholder="过滤当前排行" autocomplete="off" spellcheck="false">
+            </label>
+            <span id="ranking-count" class="table-meta">—</span>
+          </div>
+          <div id="rankings-body"></div>
+        </section>
+
+        <section id="view-requests" class="view" role="tabpanel" aria-label="请求明细" hidden>
+          <header class="page-head">
+            <p class="eyebrow"><span class="eyebrow-line"></span>REQUEST LOG</p>
+            <div class="page-head-row">
+              <div>
+                <h1>请求明细</h1>
+                <p class="page-lede">按当前筛选查看最近的请求。点击任意一行展开完整路由、Token、延迟与错误信息。</p>
+              </div>
+              <span id="request-meta" class="table-meta">—</span>
+            </div>
+          </header>
+          <div id="requests-body"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>数据来自本机 Magpie 网关 · 请求日志默认保留最近 50 条</span>
+        <span id="footer-version">magpie-usage-glance 0.1.0</span>
+      </footer>
+    </div>
+
+    <div id="modal" class="modal" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" type="button" data-close-modal aria-label="关闭详情">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"></path></svg>
+        </button>
+        <div id="modal-content"></div>
+      </div>
+    </div>
+
+    <div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
