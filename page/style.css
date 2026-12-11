@@ -218,15 +218,6 @@ svg {
   white-space: nowrap;
 }
 
-.brand-text small {
-  margin-top: 3px;
-  color: var(--ug-muted);
-  font-family: var(--ug-num);
-  font-size: 8px;
-  letter-spacing: 0.18em;
-  white-space: nowrap;
-}
-
 .tabs {
   display: flex;
   justify-self: center;
@@ -373,8 +364,8 @@ html[data-ug-theme="dark"] .icon-moon {
   position: sticky;
   top: 64px;
   z-index: 40;
-  margin: 14px -24px 0;
-  padding: 11px 24px 10px;
+  margin: 10px -24px 0;
+  padding: 10px 24px 9px;
   border-bottom: 1px solid color-mix(in srgb, var(--ug-line) 82%, transparent);
   background: color-mix(in srgb, var(--ug-bg) 92%, transparent);
   backdrop-filter: blur(14px);
@@ -385,6 +376,15 @@ html[data-ug-theme="dark"] .icon-moon {
   align-items: flex-end;
   gap: 7px;
   flex-wrap: wrap;
+}
+
+.filter-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 33px;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .select-field {
@@ -537,11 +537,6 @@ html[data-ug-theme="dark"] .select-field select {
   margin-top: 7px;
 }
 
-.filter-hint {
-  color: var(--ug-faint);
-  font-size: 10.5px;
-}
-
 .chip {
   display: inline-flex;
   align-items: center;
@@ -591,68 +586,13 @@ html[data-ug-theme="dark"] .select-field select {
   text-underline-offset: 2px;
 }
 
-/* ------------------------------------------------------------------ */
-/* page head                                                          */
-/* ------------------------------------------------------------------ */
-
 .view {
-  padding-top: 22px;
+  padding-top: 12px;
 }
 
-.page-head {
-  padding: 8px 2px 18px;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 6px;
-  color: var(--ug-muted);
-  font-family: var(--ug-num);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.eyebrow-line {
-  display: inline-block;
-  width: 22px;
-  height: 1px;
-  background: var(--ug-accent);
-}
-
-.page-head-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.page-head h1 {
-  margin: 0;
-  font-family: var(--ug-display);
-  font-size: clamp(30px, 3.2vw, 46px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
-}
-
-.page-lede {
-  max-width: 720px;
-  margin: 9px 0 0;
-  color: var(--ug-muted);
-  font-size: 12.5px;
-  line-height: 1.65;
-}
-
-.page-status {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-  padding-bottom: 4px;
-}
+/* ------------------------------------------------------------------ */
+/* connection status                                                  */
+/* ------------------------------------------------------------------ */
 
 .live-state {
   display: inline-flex;
@@ -1188,6 +1128,14 @@ html[data-ug-theme="dark"] .select-field select {
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
+}
+
+.table-toolbar .table-meta {
+  margin-left: auto;
+}
+
+.request-toolbar {
+  justify-content: flex-end;
 }
 
 .compact-search {
@@ -1979,15 +1927,6 @@ td.num {
     border-top: 1px solid var(--ug-line);
     border-left: 0;
   }
-
-  .page-head-row {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .page-status {
-    padding-bottom: 0;
-  }
 }
 
 @media (max-width: 760px) {
@@ -2034,10 +1973,6 @@ td.num {
 }
 
 @media (max-width: 640px) {
-  .brand-text small {
-    display: none;
-  }
-
   .tabs {
     overflow-x: auto;
     justify-content: flex-start;

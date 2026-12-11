@@ -615,9 +615,10 @@
     }
     const container = $('#filter-chips');
     if (!container) return;
+    container.hidden = chips.length === 0;
     container.innerHTML = chips.length
       ? `${chips.join('')}<button class="reset-button" type="button" data-action="reset-filters">重置筛选</button>`
-      : '<span class="filter-hint">筛选会同时作用于总览、排行与请求明细</span>';
+      : '';
   }
 
   function updatePeriodButtons() {

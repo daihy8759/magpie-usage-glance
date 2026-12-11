@@ -17,7 +17,7 @@
       <header class="topbar">
         <a class="brand" href="#overview" data-view-link="overview" aria-label="回到总览">
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span class="brand-text"><strong>用量速览</strong><small>USAGE GLANCE</small></span>
+          <span class="brand-text"><strong>用量速览</strong></span>
         </a>
 
         <nav class="tabs" aria-label="页面视图" role="tablist">
@@ -90,37 +90,21 @@
             <input id="filter-search" type="search" placeholder="搜索模型、供应商、会话" autocomplete="off" spellcheck="false">
             <kbd>/</kbd>
           </label>
+          <div class="filter-status">
+            <span id="gateway-state" class="live-state"><i aria-hidden="true"></i><span>连接中</span></span>
+            <span id="updated-at" class="updated-at">尚未更新</span>
+          </div>
         </div>
-        <div class="chips-row" id="filter-chips">
-          <span class="filter-hint">筛选会同时作用于总览、排行与请求明细</span>
-          <button id="reset-filters" class="reset-button" type="button" hidden>重置筛选</button>
-        </div>
+        <div class="chips-row" id="filter-chips" hidden></div>
       </div>
 
       <main>
         <section id="view-overview" class="view is-active" role="tabpanel" aria-label="总览">
-          <header class="page-head">
-            <p class="eyebrow"><span class="eyebrow-line"></span>MAGPIE · USAGE TELEMETRY</p>
-            <div class="page-head-row">
-              <div>
-                <h1>用量速览</h1>
-                <p class="page-lede">把每一次请求拆成可读的仪表：Token、费用、缓存、速度与流量，都来自本机 Magpie 网关。</p>
-              </div>
-              <div class="page-status">
-                <span id="gateway-state" class="live-state"><i aria-hidden="true"></i><span>连接中</span></span>
-                <span id="updated-at" class="updated-at">尚未更新</span>
-              </div>
-            </div>
-          </header>
-
           <div id="kpi-strip" class="kpi-strip" aria-live="polite"></div>
 
           <section class="panel chart-panel" aria-labelledby="trend-title">
             <header class="panel-head">
-              <div>
-                <p class="eyebrow">PRIMARY SIGNAL</p>
-                <h2 id="trend-title">用量走势</h2>
-              </div>
+              <h2 id="trend-title">用量走势</h2>
               <div class="chart-controls">
                 <div class="pill-group" id="metric-pills" role="group" aria-label="图表指标">
                   <button type="button" class="is-active" data-metric="tokens">Token</button>
@@ -153,23 +137,14 @@
         </section>
 
         <section id="view-rankings" class="view" role="tabpanel" aria-label="排行与测速" hidden>
-          <header class="page-head">
-            <p class="eyebrow"><span class="eyebrow-line"></span>RANKED BREAKDOWNS</p>
-            <div class="page-head-row">
-              <div>
-                <h1>排行与测速</h1>
-                <p class="page-lede">同一套筛选口径下的横向比较。点击任意行即可把该维度带回总览与请求明细。</p>
-              </div>
-              <div class="dimension-switch" id="ranking-dims" role="group" aria-label="排行维度">
-                <button type="button" class="is-active" data-dimension="model">模型</button>
-                <button type="button" data-dimension="modelAt">模型 · 供应商</button>
-                <button type="button" data-dimension="provider">供应商</button>
-                <button type="button" data-dimension="agent">Agent</button>
-                <button type="button" data-dimension="speeds">测速榜</button>
-              </div>
-            </div>
-          </header>
           <div class="table-toolbar">
+            <div class="dimension-switch" id="ranking-dims" role="group" aria-label="排行维度">
+              <button type="button" class="is-active" data-dimension="model">模型</button>
+              <button type="button" data-dimension="modelAt">模型 · 供应商</button>
+              <button type="button" data-dimension="provider">供应商</button>
+              <button type="button" data-dimension="agent">Agent</button>
+              <button type="button" data-dimension="speeds">测速榜</button>
+            </div>
             <label class="search-box compact-search">
               <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.8"></circle><path d="m13.2 13.2 4 4"></path></svg>
               <input id="ranking-search" type="search" placeholder="过滤当前排行" autocomplete="off" spellcheck="false">
@@ -180,16 +155,9 @@
         </section>
 
         <section id="view-requests" class="view" role="tabpanel" aria-label="请求明细" hidden>
-          <header class="page-head">
-            <p class="eyebrow"><span class="eyebrow-line"></span>REQUEST LOG</p>
-            <div class="page-head-row">
-              <div>
-                <h1>请求明细</h1>
-                <p class="page-lede">按当前筛选查看最近的请求。点击任意一行展开完整路由、Token、延迟与错误信息。</p>
-              </div>
-              <span id="request-meta" class="table-meta">—</span>
-            </div>
-          </header>
+          <div class="table-toolbar request-toolbar">
+            <span id="request-meta" class="table-meta">—</span>
+          </div>
           <div id="requests-body"></div>
         </section>
       </main>
