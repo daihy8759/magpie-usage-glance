@@ -293,7 +293,6 @@
     saveOptions({ theme: state.theme });
     if (state.summary) {
       renderChart();
-      renderInsights();
     }
   }
 
@@ -434,11 +433,6 @@
       () =>
         '<div style="padding:6px 4px"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line w60"></div></div>',
     ).join('');
-    $('#insight-grid').innerHTML = Array.from(
-      { length: 3 },
-      () =>
-        '<div class="skeleton-panel" style="min-height:226px"><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-line w75"></div><div class="skeleton" style="height:110px;margin-top:16px"></div></div>',
-    ).join('');
     $('#rankings-body').innerHTML =
       '<div class="skeleton-panel" style="min-height:320px"><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line w75"></div></div>';
     $('#requests-body').innerHTML =
@@ -459,7 +453,6 @@
       </div>`;
     $('#overview-chart').innerHTML = '<div class="chart-empty">暂无走势数据</div>';
     $('#overview-breakdown').innerHTML = '';
-    $('#insight-grid').innerHTML = '';
     $('#rankings-body').innerHTML = '';
     $('#requests-body').innerHTML = '';
     $('#ranking-count').textContent = '—';
@@ -1116,132 +1109,6 @@
       </article>`;
   }
 
-  function renderInsights() {
-    const summary = state.summary;
-    const grid = $('#insight-grid');
-    if (!summary || !grid) return;
-    const sources = [
-      { key: 'through', label: '经过 Magpie', color: 'var(--ug-c1)' },
-      { key: 'direct', label: '本地会话直连', color: 'var(--ug-c2)' },
-      { key: 'reported', label: '上报', color: 'var(--ug-c3)' },
-    ].map((item) => {
-      const stat = summary[item.key] || {};
-      return {
-        ...item,
-        calls: num(stat.calls),
-        tokens: F.tokenTotal(stat),
-        cost: num(stat.cost),
-        unpriced: num(stat.unpriced),
-      };
-    });
-    const totalCalls = sources.reduce((sum, item) => sum + item.calls, 0) || 1;
-    const payload = F.payloadBreakdown(summary);
-    const p50 = F.speedQuantile(summary.rates, 0.5, summary);
-    const p90 = F.speedQuantile(summary.rates, 0.9, summary);
-    const speeds = [...(summary.speeds || [])]
-      .sort((left, right) => num(right.tps) - num(left.tps))
-      .slice(0, 4);
-    const gridWidth = grid.clientWidth || 960;
-    const histWidth = Math.max(260, Math.round(gridWidth / 3) - 36);
-
-    grid.innerHTML = `
-      <article class="panel insight-card">
-        <div class="insight-head">
-          <h3 class="insight-title">调用来源</h3>
-          <span class="insight-total">${esc(F.exactNumber(totalCalls))} 请求</span>
-        </div>
-        <div class="source-list">
-          ${sources
-            .map(
-              (item) => `<div class="source-row" style="--row-color:${item.color}">
-                <span class="swatch"></span>
-                <span class="source-name">${esc(item.label)}</span>
-                <span class="source-value">${esc(F.exactNumber(item.calls))} 次</span>
-                <span class="source-meta">${esc(F.compactNumber(item.tokens))} Token · ${esc(
-                  F.currency(item.cost, item.unpriced),
-                )} · ${esc(F.percent(item.calls / totalCalls))}</span>
-              </div>`,
-            )
-            .join('')}
-        </div>
-        ${C.renderSegmentedBar(
-          sources.map((item) => ({ value: item.calls, color: item.color, label: item.label })),
-          { label: '调用来源构成' },
-        )}
-        <div class="legend">
-          ${sources
-            .map(
-              (item) =>
-                `<div class="legend-row"><span class="swatch" style="--row-color:${item.color}"></span><span>${esc(
-                  item.label,
-                )}</span><b>${esc(F.percent(item.calls / totalCalls))}</b></div>`,
-            )
-            .join('')}
-        </div>
-      </article>
-
-      <article class="panel insight-card">
-        <div class="insight-head">
-          <h3 class="insight-title">上行流量构成</h3>
-          <span class="insight-total">↑ ${esc(F.formatBytes(summary.up_bytes))} · ↓ ${esc(
-            F.formatBytes(summary.down_bytes),
-          )}</span>
-        </div>
-        ${C.renderSegmentedBar(
-          payload.items.map((item) => ({
-            value: item.bytes,
-            color: item.color,
-            label: item.label,
-          })),
-          { label: '上行流量构成' },
-        )}
-        <div class="legend">
-          ${payload.items
-            .map(
-              (item) => `<div class="legend-row">
-                <span class="swatch" style="--row-color:${item.color}"></span>
-                <span>${esc(item.label)}</span>
-                <b>${esc(F.formatBytes(item.bytes))} · ${esc(F.percent(item.ratio))}</b>
-              </div>`,
-            )
-            .join('')}
-        </div>
-        <div class="kpi-foot">按上行实测字节拆分，总计 ${esc(
-          F.formatBytes(payload.total),
-        )}</div>
-      </article>
-
-      <article class="panel insight-card">
-        <div class="insight-head">
-          <h3 class="insight-title">速度分布 &amp; 极速榜</h3>
-          <span class="insight-total">P50 ${esc(F.speedValue(p50))} · P90 ${esc(
-            F.speedValue(p90),
-          )}</span>
-        </div>
-        <div class="hist-wrap">${C.renderSpeedHistogram(summary, {
-          width: histWidth,
-          height: 168,
-        })}</div>
-        <div class="speed-list">
-          ${
-            speeds.length
-              ? speeds
-                  .map(
-                    (item, index) => `<div class="speed-row">
-                      <span class="speed-rank">${String(index + 1).padStart(2, '0')}</span>
-                      <span class="speed-name" title="${esc(item.model || item.name || '')}">${esc(
-                        safe(item.name || item.model, '未知模型'),
-                      )}</span>
-                      <span class="speed-value">${esc(F.speedValue(item.tps))}</span>
-                    </div>`,
-                  )
-                  .join('')
-              : '<span class="filter-hint">暂无测速样本</span>'
-          }
-        </div>
-      </article>`;
-  }
-
   function renderAll() {
     if (!state.summary) {
       renderEmptyAll();
@@ -1251,7 +1118,6 @@
     const model = buildChartModel();
     renderChart(model);
     renderBreakdown(model);
-    renderInsights();
     renderRankings();
     if (state.view === 'requests') renderRequests();
     updateChartControls();
@@ -1861,7 +1727,6 @@
         const model = buildChartModel();
         renderChart(model);
         renderBreakdown(model);
-        renderInsights();
       });
     }
   }
@@ -1972,7 +1837,6 @@
           const model = buildChartModel();
           renderChart(model);
           renderBreakdown(model);
-          renderInsights();
         }
       }, 160);
     });
@@ -2148,7 +2012,6 @@
             if (state.theme === 'system') applyTheme();
             if (state.summary) {
               renderChart();
-              renderInsights();
             }
           }
         });
@@ -2162,7 +2025,6 @@
           applyTheme();
           if (state.summary) {
             renderChart();
-            renderInsights();
           }
         }
       });
