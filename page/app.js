@@ -211,8 +211,9 @@
           ? hostBridge.theme.dark
           : null;
     if (dark != null) target.searchParams.set('theme', dark ? 'dark' : 'light');
-    if (VALID_PERIODS.includes(options.defaultPeriod)) {
-      target.searchParams.set('period', options.defaultPeriod);
+    const requestedPeriod = params.get('period');
+    if (VALID_PERIODS.includes(requestedPeriod)) {
+      target.searchParams.set('period', requestedPeriod);
     }
     if (globalThis.location?.hash) target.hash = globalThis.location.hash;
     globalThis.location.replace(target.href);
@@ -631,7 +632,6 @@
     if (!VALID_PERIODS.includes(period) || state.period === period) return;
     state.period = period;
     updatePeriodButtons();
-    saveOptions({ defaultPeriod: period });
     refreshAll();
   }
 
@@ -2049,7 +2049,7 @@
     } else if (['light', 'dark', 'system'].includes(state.options.theme)) {
       state.theme = state.options.theme;
     }
-    const configuredPeriod = params.get('period') || state.options.defaultPeriod;
+    const configuredPeriod = params.get('period');
     if (VALID_PERIODS.includes(configuredPeriod)) state.period = configuredPeriod;
     const hashView = String(globalThis.location?.hash || '').replace(/^#/, '');
     if (VALID_VIEWS.includes(hashView)) state.view = hashView;
