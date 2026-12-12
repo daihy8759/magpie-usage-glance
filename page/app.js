@@ -38,7 +38,7 @@
   const hostBridge = globalThis.magpie || null;
   const state = {
     view: 'overview',
-    period: '30d',
+    period: 'today',
     theme: 'system',
     hostDark: null,
     options: {},
@@ -244,7 +244,7 @@
       theme: 'system',
       port: DEFAULT_PORT,
       gatewayPort: 0,
-      defaultPeriod: '30d',
+      defaultPeriod: 'today',
       ...(options || {}),
     };
   }
