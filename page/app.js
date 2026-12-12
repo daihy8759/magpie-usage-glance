@@ -60,7 +60,7 @@
     },
     overview: {
       metric: 'tokens',
-      mode: 'line',
+      mode: 'bar',
       dimension: 'model',
       highlight: null,
       hoverHighlight: null,
@@ -427,7 +427,7 @@
       </div>`;
     $('#kpi-strip').innerHTML = Array.from({ length: 5 }, () => card).join('');
     $('#overview-chart').innerHTML =
-      '<div class="skeleton-panel" style="min-height:322px"><div class="skeleton skeleton-line w40"></div><div class="skeleton" style="height:250px;margin-top:14px"></div></div>';
+      '<div class="skeleton-panel" style="min-height:402px"><div class="skeleton skeleton-line w40"></div><div class="skeleton" style="height:310px;margin-top:14px"></div></div>';
     $('#overview-breakdown').innerHTML = Array.from(
       { length: 6 },
       () =>
@@ -934,7 +934,7 @@
     const container = $('#overview-chart');
     if (!container) return;
     const width = Math.max(320, Math.round((container.clientWidth || 760) - 22));
-    const chartModel = { ...model, width, height: 300 };
+    const chartModel = { ...model, width, height: width < 560 ? 340 : 380 };
     state.chartModel = chartModel;
     container.innerHTML = C.renderTimeSeries(chartModel);
   }

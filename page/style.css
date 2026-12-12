@@ -917,7 +917,7 @@ html[data-ug-theme="dark"] .select-field select {
 
 .chart-stage {
   position: relative;
-  min-height: 322px;
+  min-height: 402px;
   padding: 12px 14px 4px 8px;
 }
 
@@ -952,7 +952,7 @@ html[data-ug-theme="dark"] .select-field select {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: 392px;
+  max-height: 472px;
   overflow: auto;
   padding: 11px 13px;
   border-left: 1px solid var(--ug-line);
@@ -1485,7 +1485,7 @@ td.num {
 .chart-empty {
   display: grid;
   place-items: center;
-  min-height: 260px;
+  min-height: 340px;
   color: var(--ug-muted);
   font-size: 11.5px;
 }
@@ -1923,7 +1923,7 @@ td.num {
   }
 
   .breakdown {
-    max-height: 260px;
+    max-height: 340px;
     border-top: 1px solid var(--ug-line);
     border-left: 0;
   }
@@ -2020,7 +2020,7 @@ td.num {
   }
 
   .chart-stage {
-    min-height: 260px;
+    min-height: 340px;
     padding: 8px 6px 0;
   }
 
